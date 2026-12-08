@@ -11,7 +11,7 @@ const CONFIG = {
   revealObserverThreshold: 0.2,
   themeStorageKey: 'portfolio-theme',
   typingPhrases: [
-    '문제를 해결하는 개발자',
+    '기본기를 다지는 개발자',
     '웹 표준을 지키는 개발자',
     '상태 흐름을 설계하는 개발자',
   ],
@@ -59,7 +59,6 @@ const dom = {
   smoothScrollLinks: document.querySelectorAll('.nav-link, .nav-scroll-link, .nav-logo'),
   hamburgerBtn: document.querySelector('#hamburger-btn'),
   themeToggleBtn: document.querySelector('#theme-toggle'),
-  themeIcon: document.querySelector('#theme-icon'),
   themeLabel: document.querySelector('#theme-label'),
   scrollTopBtn: document.querySelector('#scroll-top-btn'),
   typingText: document.querySelector('#typing-text'),
@@ -127,8 +126,7 @@ const renderTheme = () => {
     'aria-label',
     isDark ? '라이트 모드로 전환' : '다크 모드로 전환'
   );
-  dom.themeIcon.textContent = isDark ? '☀️' : '🌙';
-  dom.themeLabel.textContent = isDark ? 'Light' : 'Dark';
+  dom.themeLabel.textContent = isDark ? '라이트 모드' : '다크 모드';
 };
 
 const setTheme = (nextTheme, { persist = true } = {}) => {
@@ -457,7 +455,7 @@ const fetchGitHubProjects = async () => {
       },
     });
 
-    if (response.status === 403) {
+    if (response.status === 403 || response.status === 429) {
       throw new Error('GitHub API 요청 한도(시간당 60회)를 초과했습니다. 잠시 후 다시 시도해 주세요.');
     }
 

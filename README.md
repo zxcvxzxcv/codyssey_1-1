@@ -22,7 +22,7 @@
 - **Flexbox**(네비게이션 바)와 **CSS Grid**(`repeat(auto-fit, minmax(280px, 1fr))`, Projects 카드) 적재적소 활용
 
 ### 2. 인터랙티브 UI & 상태 유지
-- **다크 모드 토글**: CSS 변수(`:root`, `[data-theme="dark"]`) 전환 + `localStorage` 저장으로 새로고침 후에도 유지
+- **다크 모드 토글**: 무채색(화이트/그레이/차콜) 기반 CSS 변수(`:root`, `[data-theme="dark"]`) 전환 + `localStorage` 저장으로 새로고침 후에도 유지
 - **시스템 다크 모드 감지 (보너스)**: 저장된 사용자 설정이 없으면 `prefers-color-scheme` 미디어 쿼리를 감지해 자동 적용
 - **햄버거 메뉴 토글**: 모바일 환경에서 `classList.toggle('active')`로 메뉴 열기/닫기 및 `Escape` 키 지원
 - **부드러운 스크롤**: 네비게이션 및 CTA 버튼 클릭 시 대상 섹션으로 부드럽게 이동
@@ -72,13 +72,14 @@
 
 ```text
 portfolio/
+├── .vscode/            # VS Code Live Server 권장 확장 및 설정
 ├── index.html          # 메인 시맨틱 HTML 페이지
 ├── css/
-│   └── style.css       # CSS 변수, 다크모드, 모바일 퍼스트 반응형 스타일
+│   └── style.css       # 무채색 CSS 변수, 다크모드, 모바일 퍼스트 반응형 스타일
 ├── js/
 │   └── main.js         # 상태 관리, DOM 인터랙션, GitHub API 연동, 폼 검증
 ├── images/
-│   └── profile.svg     # About 섹션 프로필 일러스트
+│   └── profile.svg     # 무채색 미니멀 프로필 심볼 & 파비콘
 └── README.md           # 프로젝트 문서
 ```
 

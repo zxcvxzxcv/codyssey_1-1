@@ -99,6 +99,7 @@ portfolio/
 │   └── style.css         # 무채색 디자인, 다크 모드, 반응형 스타일
 ├── images/
 │   └── profile.svg       # 무채색 프로필 심볼 및 파비콘
+├── screenshots/          # 데스크톱(라이트/다크) 및 모바일 화면 캡처
 ├── js/
 │   └── main.js           # 상태 관리, 인터랙션, GitHub API 연동, 폼 검사
 ├── index.html            # 메인 웹페이지 구조
@@ -114,3 +115,11 @@ portfolio/
    브라우저에서 `http://localhost:8000` 접속
 
 > 다른 GitHub 계정의 저장소를 불러오려면 `js/main.js` 상단의 `CONFIG.githubUsername` 값만 바꾸면 됩니다.
+
+---
+
+## 5. 화면 미리보기
+
+| 데스크톱 (라이트 모드) | 데스크톱 (다크 모드) | 모바일 |
+| :---: | :---: | :---: |
+| ![데스크톱 라이트 모드](screenshots/desktop.png) | ![데스크톱 다크 모드](screenshots/dark.png) | ![모바일 화면](screenshots/mobile.jpg) |

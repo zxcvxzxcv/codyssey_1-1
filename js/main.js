@@ -1,14 +1,14 @@
 'use strict';
 
 /* ==========================================================================
-   Configuration Constants
+   설정 상수 (README에 명시한 스크롤·옵저버 기준값 및 GitHub 계정 설정)
    ========================================================================== */
 const CONFIG = {
   githubUsername: 'zxcvxzxcv',
   maxRepos: 12,
-  headerScrollThreshold: 60,
-  scrollTopThreshold: 300,
-  revealObserverThreshold: 0.2,
+  headerScrollThreshold: 60,     // 네비게이션 스타일 변경 기준 (60px)
+  scrollTopThreshold: 300,       // 스크롤 탑 버튼 표시 기준 (300px)
+  revealObserverThreshold: 0.2,  // IntersectionObserver 노출 임계값 (20%)
   themeStorageKey: 'portfolio-theme',
   typingPhrases: [
     '기본기를 다지는 개발자',
@@ -18,16 +18,16 @@ const CONFIG = {
 };
 
 /* ==========================================================================
-   Centralized Application State (Event -> State -> Render)
+   중앙 상태 객체 (React의 state 개념 기초: 이벤트 → 상태 변경 → render 호출)
    ========================================================================== */
 const state = {
-  theme: 'light',
-  isMenuOpen: false,
-  projectsStatus: 'loading', // 'loading' | 'success' | 'error' | 'empty'
-  projects: [],
-  selectedLanguage: 'All',
-  errorMessage: '',
-  form: {
+  theme: 'light',                // 'light' | 'dark'
+  isMenuOpen: false,             // 모바일 햄버거 메뉴 열림 여부
+  projectsStatus: 'loading',     // API UI 상태: 'loading' | 'success' | 'error' | 'empty'
+  projects: [],                  // GitHub API에서 받아온 저장소 목록
+  selectedLanguage: 'All',       // 현재 선택된 언어 필터 (보너스)
+  errorMessage: '',              // API 오류 시 사용자에게 보여줄 안내 문구
+  form: {                        // 문의 폼 입력값·검사 여부·오류·제출 상태
     values: {
       name: '',
       email: '',
@@ -43,13 +43,13 @@ const state = {
       email: '',
       message: '',
     },
-    submitStatus: 'idle', // 'idle' | 'success' | 'error'
+    submitStatus: 'idle',        // 'idle' | 'success' | 'error'
     submitMessage: '',
   },
 };
 
 /* ==========================================================================
-   DOM Element References
+   DOM 요소 참조 (querySelector / querySelectorAll로 한곳에 모아 관리)
    ========================================================================== */
 const dom = {
   root: document.documentElement,
@@ -81,8 +81,9 @@ const dom = {
 };
 
 /* ==========================================================================
-   Utilities
+   유틸리티 함수 (XSS 방지 이스케이프 & 한국어 날짜 포맷)
    ========================================================================== */
+// 외부 API 데이터를 innerHTML로 삽입하기 전에 특수문자를 이스케이프해 XSS 방지
 const escapeHtml = (value) => {
   const safeText = String(value ?? '');
   return safeText
@@ -106,8 +107,9 @@ const formatDate = (isoString) => {
 };
 
 /* ==========================================================================
-   1. Theme Flow: Event -> state.theme -> renderTheme()
+   1. 다크 모드 흐름: 클릭/OS 변경 → state.theme 갱신 & localStorage 저장 → renderTheme()
    ========================================================================== */
+// 초기 테마 결정: 1순위 localStorage 저장값, 2순위 OS 시스템 다크 모드(보너스)
 const getInitialTheme = () => {
   const savedTheme = localStorage.getItem(CONFIG.themeStorageKey);
   if (savedTheme === 'light' || savedTheme === 'dark') {
@@ -118,6 +120,7 @@ const getInitialTheme = () => {
   return prefersDark ? 'dark' : 'light';
 };
 
+// 상태(state.theme)를 기반으로 html[data-theme] 속성과 버튼 라벨을 DOM에 반영
 const renderTheme = () => {
   const isDark = state.theme === 'dark';
   dom.root.setAttribute('data-theme', state.theme);
@@ -143,8 +146,9 @@ const handleThemeToggle = () => {
 };
 
 /* ==========================================================================
-   2. Mobile Navigation Flow: Event -> state.isMenuOpen -> renderMenu()
+   2. 모바일 햄버거 메뉴 흐름: 버튼 클릭 → state.isMenuOpen 변경 → renderMenu()
    ========================================================================== */
+// classList.toggle('active')로 메뉴 표시/숨김 및 접근성 속성(aria-expanded) 동기화
 const renderMenu = () => {
   dom.navMenu.classList.toggle('active', state.isMenuOpen);
   dom.hamburgerBtn.classList.toggle('active', state.isMenuOpen);
@@ -165,8 +169,9 @@ const handleHamburgerClick = () => {
 };
 
 /* ==========================================================================
-   3. Smooth Scroll, Scroll Effects & Intersection Observer
+   3. 부드러운 스크롤, 스크롤 연동 스타일 변경 & IntersectionObserver 애니메이션
    ========================================================================== */
+// 앵커 링크 기본 점프 동작을 preventDefault()로 막고 부드럽게 스크롤 이동
 const handleSmoothScroll = (event) => {
   const anchor = event.currentTarget;
   const targetId = anchor.getAttribute('href');
@@ -204,6 +209,7 @@ const updateActiveNavLink = () => {
   });
 };
 
+// 스크롤 위치에 따라 헤더(.scrolled, 60px)와 맨 위로 버튼(.visible, 300px) 토글
 const handleScroll = () => {
   const currentY = window.scrollY;
   dom.header.classList.toggle('scrolled', currentY >= CONFIG.headerScrollThreshold);
@@ -215,6 +221,7 @@ const handleScrollTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
+// 섹션이 화면에 20%(threshold: 0.2) 이상 들어오면 .visible을 붙여 등장 애니메이션 실행
 const initScrollReveal = () => {
   if (!('IntersectionObserver' in window)) {
     dom.revealSections.forEach((section) => section.classList.add('visible'));
@@ -237,7 +244,7 @@ const initScrollReveal = () => {
 };
 
 /* ==========================================================================
-   4. Hero Typing Effect (Bonus)
+   4. Hero 타이핑 효과 (보너스 과제 — prefers-reduced-motion 설정 시 정적 출력)
    ========================================================================== */
 const initTypingEffect = () => {
   if (!dom.typingText) {
@@ -288,9 +295,10 @@ const initTypingEffect = () => {
 };
 
 /* ==========================================================================
-   5. GitHub API & Filter Flow:
-      Event/Fetch -> state.projectsStatus & state.selectedLanguage -> renderProjects()
+   5. GitHub API 연동 & 언어별 필터 흐름 (보너스 포함)
+      API 호출/필터 클릭 → state.projectsStatus / selectedLanguage → renderProjects()
    ========================================================================== */
+// 저장소 배열에서 중복 없는 언어 목록을 추출해 필터 버튼 데이터 생성
 const getAvailableLanguages = (repos) => {
   const languages = new Set(['All']);
   repos.forEach(({ language }) => {
@@ -326,6 +334,7 @@ const renderFilterButtons = () => {
     .join('');
 };
 
+// ES6 구조분해 할당 + 템플릿 리터럴로 저장소 1개를 프로젝트 카드 HTML로 변환
 const createProjectCardMarkup = (repo) => {
   const {
     name,
@@ -389,9 +398,11 @@ const createProjectCardMarkup = (repo) => {
   `;
 };
 
+// 현재 상태(loading / error / empty / success)에 맞춰 Projects 영역 전체를 렌더링
 const renderProjects = () => {
   renderFilterButtons();
 
+  // 상태 1: 로딩 중 (스피너 표시)
   if (state.projectsStatus === 'loading') {
     dom.projectsContainer.innerHTML = `
       <div class="state-box" role="status">
@@ -403,6 +414,7 @@ const renderProjects = () => {
     return;
   }
 
+  // 상태 2: 에러 발생 (안내 문구 + 다시 시도 버튼)
   if (state.projectsStatus === 'error') {
     dom.projectsContainer.innerHTML = `
       <div class="state-box state-error" role="alert">
@@ -416,11 +428,13 @@ const renderProjects = () => {
     return;
   }
 
+  // 보너스: Array.filter()로 선택된 언어의 프로젝트만 선별
   const filteredProjects =
     state.selectedLanguage === 'All'
       ? state.projects
       : state.projects.filter(({ language }) => language === state.selectedLanguage);
 
+  // 상태 3: 빈 데이터 (저장소가 없거나 선택 언어 결과가 0개일 때)
   if (state.projectsStatus === 'empty' || filteredProjects.length === 0) {
     dom.projectsContainer.innerHTML = `
       <div class="state-box">
@@ -437,10 +451,12 @@ const renderProjects = () => {
     return;
   }
 
+  // 상태 4: 성공 (Array.map()으로 카드 목록 생성 후 CSS Grid 컨테이너에 삽입)
   const cardsHtml = filteredProjects.map(createProjectCardMarkup).join('');
   dom.projectsContainer.innerHTML = `<div class="projects-grid">${cardsHtml}</div>`;
 };
 
+// fetch + async/await + try/catch로 GitHub 공개 저장소 비동기 호출
 const fetchGitHubProjects = async () => {
   state.projectsStatus = 'loading';
   state.errorMessage = '';
@@ -455,6 +471,7 @@ const fetchGitHubProjects = async () => {
       },
     });
 
+    // 비인증 호출 시간당 60회 제한(레이트 리밋) 발생 시 안내
     if (response.status === 403 || response.status === 429) {
       throw new Error('GitHub API 요청 한도(시간당 60회)를 초과했습니다. 잠시 후 다시 시도해 주세요.');
     }
@@ -467,6 +484,7 @@ const fetchGitHubProjects = async () => {
       throw new Error(`서버 응답 오류가 발생했습니다. (HTTP ${response.status})`);
     }
 
+    // 본인이 직접 작성한 저장소만 표시하기 위해 fork 저장소 제외
     const data = await response.json();
     const repositories = Array.isArray(data)
       ? data.filter(({ fork }) => !fork)
@@ -487,6 +505,7 @@ const fetchGitHubProjects = async () => {
   renderProjects();
 };
 
+// 이벤트 위임: 동적으로 생성되는 언어 필터 버튼 클릭을 부모 컨테이너에서 처리
 const handleFilterClick = (event) => {
   const button = event.target.closest('.filter-btn');
   if (!button) {
@@ -502,6 +521,7 @@ const handleFilterClick = (event) => {
   renderProjects();
 };
 
+// 이벤트 위임: 에러 화면의 '다시 시도' 버튼 클릭 시 API 재호출
 const handleProjectsContainerClick = (event) => {
   const retryButton = event.target.closest('[data-action="retry-projects"]');
   if (retryButton) {
@@ -510,11 +530,11 @@ const handleProjectsContainerClick = (event) => {
 };
 
 /* ==========================================================================
-   6. Contact Form Validation Flow:
-      Input/Submit -> state.form -> renderForm()
+   6. 문의 폼 유효성 검사 흐름: input/submit → state.form 갱신 → renderForm()
    ========================================================================== */
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// 개별 필드(이름·이메일·메시지)의 필수값 및 형식 검사 후 오류 문구 반환
 const validateField = (fieldName, rawValue) => {
   const value = rawValue.trim();
 
@@ -551,6 +571,7 @@ const validateField = (fieldName, rawValue) => {
   return '';
 };
 
+// 폼 상태(state.form)를 읽어 에러 메시지·테두리 클래스·성공 안내를 DOM에 반영
 const renderForm = () => {
   const fieldNames = ['name', 'email', 'message'];
 
@@ -575,6 +596,7 @@ const renderForm = () => {
   }
 };
 
+// 사용자가 입력할 때마다(input 이벤트) 실시간으로 해당 필드의 유효성 상태를 갱신
 const handleFormInput = (event) => {
   const { name, value } = event.target;
   if (!(name in state.form.values)) {
@@ -590,6 +612,7 @@ const handleFormInput = (event) => {
   renderForm();
 };
 
+// 폼 제출 시 preventDefault()로 새로고침을 막고 전체 필드 검증 후 성공 메시지 출력
 const handleFormSubmit = (event) => {
   event.preventDefault();
 
@@ -630,7 +653,7 @@ const handleFormSubmit = (event) => {
 };
 
 /* ==========================================================================
-   7. Event Binding & Initialization
+   7. 이벤트 일괄 연결(addEventListener) 및 앱 초기화
    ========================================================================== */
 const bindEvents = () => {
   dom.themeToggleBtn.addEventListener('click', handleThemeToggle);
@@ -640,6 +663,7 @@ const bindEvents = () => {
   dom.projectsContainer.addEventListener('click', handleProjectsContainerClick);
   dom.contactForm.addEventListener('submit', handleFormSubmit);
 
+  // forEach로 모든 입력 필드와 앵커 링크에 이벤트 연결
   Object.values(dom.formFields).forEach((field) => {
     field.addEventListener('input', handleFormInput);
   });
@@ -650,12 +674,14 @@ const bindEvents = () => {
 
   window.addEventListener('scroll', handleScroll, { passive: true });
 
+  // 모바일 메뉴가 열려 있을 때 Esc 키로 닫기 지원
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && state.isMenuOpen) {
       setMenuOpen(false);
     }
   });
 
+  // 보너스: 사용자가 직접 테마를 고정하지 않았을 때 OS 다크 모드 변경을 실시간 반영
   const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
   mediaQuery.addEventListener('change', (event) => {
     if (!localStorage.getItem(CONFIG.themeStorageKey)) {
@@ -664,6 +690,7 @@ const bindEvents = () => {
   });
 };
 
+// 페이지 로드 시 초기 상태 설정 → 이벤트 연결 → 인터랙션 및 GitHub API 시작
 const init = () => {
   setTheme(getInitialTheme(), { persist: false });
   renderMenu();

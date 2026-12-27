@@ -9,17 +9,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- 외부 스타일시트 연결 및 defer로 HTML 파싱 완료 후 스크립트 실행 -->
   <link rel="stylesheet" href="./css/style.css">
   <script src="./js/main.js" defer></script>
 </head>
 <body>
+  <!-- 키보드·스크린 리더 사용자를 위한 본문 바로가기 링크 -->
   <a class="skip-link" href="#main-content">본문 바로가기</a>
 
-  <!-- Header & Navigation (Flexbox) -->
+  <!-- 시맨틱 태그: 상단 고정 헤더와 네비게이션 (CSS Flexbox로 1차원 정렬) -->
   <header class="site-header" id="site-header">
     <nav class="navbar wrap" aria-label="주 메뉴">
       <a href="#hero" class="nav-logo">zxcvxzxcv</a>
 
+      <!-- 각 섹션(#id)으로 부드럽게 이동하는 앵커 링크 (모바일에서는 햄버거 클릭 시 active 토글) -->
       <ul class="nav-menu" id="nav-menu">
         <li><a href="#hero" class="nav-link">홈</a></li>
         <li><a href="#about" class="nav-link">소개</a></li>
@@ -28,6 +31,7 @@
         <li><a href="#contact" class="nav-link">문의</a></li>
       </ul>
 
+      <!-- 테마 전환 & 모바일 햄버거 버튼 (인라인 onclick 없이 JS addEventListener로 연결) -->
       <div class="nav-actions">
         <button
           type="button"
@@ -55,8 +59,9 @@
     </nav>
   </header>
 
+  <!-- 시맨틱 태그: 문서의 핵심 본문 영역 (<main> 안에 5개 주제별 <section> 배치) -->
   <main id="main-content" class="wrap">
-    <!-- Hero Section -->
+    <!-- 1. Hero 섹션: 첫인사, 타이핑 효과(보너스), CTA 버튼 -->
     <section class="hero section" id="hero" aria-labelledby="hero-heading">
       <p class="hero-eyebrow">Portfolio</p>
       <h1 class="hero-title" id="hero-heading">
@@ -75,9 +80,10 @@
       </div>
     </section>
 
-    <!-- About Section -->
+    <!-- 2. About 섹션: 자기소개 및 프로필 이미지 (.reveal은 IntersectionObserver 대상) -->
     <section class="about section reveal" id="about" aria-labelledby="about-heading">
       <h2 class="section-title" id="about-heading">자기소개</h2>
+      <!-- 독립적인 소개 콘텐츠 단위이므로 <article> 사용, 모든 <img>에 의미 있는 alt 작성 -->
       <article class="about-content">
         <img
           src="./images/profile.svg"
@@ -99,7 +105,7 @@
       </article>
     </section>
 
-    <!-- Skills Section -->
+    <!-- 3. Skills 섹션: 기술 스택 목록 (카테고리별 독립 카드에 <article> 사용) -->
     <section class="skills section reveal" id="skills" aria-labelledby="skills-heading">
       <h2 class="section-title" id="skills-heading">기술 스택</h2>
       <div class="skills-grid">
@@ -135,11 +141,12 @@
       </div>
     </section>
 
-    <!-- Projects Section -->
+    <!-- 4. Projects 섹션: GitHub REST API 연동 + 언어별 필터(보너스) + CSS Grid 카드 -->
     <section class="projects section reveal" id="projects" aria-labelledby="projects-heading">
       <h2 class="section-title" id="projects-heading">프로젝트</h2>
       <p class="section-description">GitHub API를 통해 불러온 공개 저장소 목록입니다.</p>
 
+      <!-- JS가 저장소 언어를 수집해 필터 버튼을 동적 생성하는 영역 -->
       <div
         class="project-filters"
         id="project-filters"
@@ -147,20 +154,21 @@
         aria-label="프로그래밍 언어별 프로젝트 필터"
       ></div>
 
+      <!-- JS가 로딩 / 성공(Grid 카드) / 에러(재시도) / 빈 상태 4가지 UI를 전환 렌더링 -->
       <div
         class="projects-container"
         id="projects-container"
         aria-live="polite"
       >
-        <!-- JavaScript가 상태(로딩 / 성공 / 에러 / 빈 상태)에 따라 렌더링 -->
       </div>
     </section>
 
-    <!-- Contact Section -->
+    <!-- 5. Contact 섹션: 문의 폼 (novalidate로 브라우저 기본 툴팁 대신 JS 커스텀 검증 적용) -->
     <section class="contact section reveal" id="contact" aria-labelledby="contact-heading">
       <h2 class="section-title" id="contact-heading">문의하기</h2>
       <p class="section-description">유효성 검사가 적용된 문의 폼입니다. 이름, 이메일, 메시지를 입력해 보세요.</p>
 
+      <!-- 모든 입력 요소에 <label for>와 id를 1:1 매칭하고 에러 문구 영역(aria-describedby) 연결 -->
       <form class="contact-form" id="contact-form" novalidate>
         <div class="form-group">
           <label for="contact-name" class="form-label">이름</label>
@@ -215,7 +223,7 @@
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- 6. Footer 섹션: 저작권 및 소셜 링크 -->
   <footer class="site-footer">
     <div class="wrap footer-content">
       <p class="footer-copy">&copy; 2026 zxcvxzxcv</p>
@@ -239,7 +247,7 @@
     </div>
   </footer>
 
-  <!-- Scroll To Top Button -->
+  <!-- 스크롤 300px 이상일 때 JS가 .visible 클래스를 붙여 표시하는 맨 위로 버튼 -->
   <button
     type="button"
     class="scroll-top-btn"

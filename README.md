@@ -7,109 +7,129 @@
   <img src="https://img.shields.io/badge/GitHub_Pages-111111?style=flat-square&logo=github&logoColor=white" alt="GitHub Pages">
 </p>
 
-> React·Bootstrap 같은 외부 라이브러리 없이 **순수 HTML, CSS, JavaScript만으로** 만든 무채색 미니멀 반응형 포트폴리오입니다.  
-> 화면을 단순히 그리는 데서 멈추지 않고, **`사용자 이벤트 → 상태 변경 → DOM 업데이트`** 흐름을 코드 구조로 직접 구현했습니다.
+> 편한 도구(React, Bootstrap 등)에 기대지 않고, 브라우저가 직접 이해하는 **기본 언어 3가지(HTML · CSS · JavaScript)만으로** 처음부터 끝까지 만든 개인 소개 웹사이트입니다.
 
-- **배포 사이트 (GitHub Pages):** https://zxcvxzxcv.github.io/codyssey_1-1/
+- **배포 사이트 (바로 보기):** https://zxcvxzxcv.github.io/codyssey_1-1/
 - **GitHub 저장소:** https://github.com/zxcvxzxcv/codyssey_1-1
 
 ---
 
-## 1. 한눈에 보는 구현 요약
+## 1. 웹을 처음 보는 분을 위한 30초 비유
 
-### 필수 기능 & 제약 사항 체크리스트
-| 구분 | 구현 내용 |
-| :--- | :--- |
-| **폴더 분리 & 개발환경** | `index.html`, `css/`, `js/`, `images/` 역할 분리 + `.vscode/` Live Server 설정 |
-| **HTML 시맨틱 마크업** | `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>` 사용, 6개 섹션(Hero·About·Skills·Projects·Contact·Footer), 이미지 `alt` 및 `<label for>`-`id` 매칭 |
-| **CSS 반응형 & 테마** | 모바일 퍼스트(`768px`, `1024px`), `:root` / `[data-theme="dark"]` 무채색 CSS 변수, Flexbox 네비게이션, CSS Grid(`auto-fit`, `minmax`) 카드, `hover`·`transition`·`box-shadow` |
-| **JS 기초 & 제약 준수** | `<script defer>`, `const`/`let`만 사용(`var` 미사용), `addEventListener`만 사용(`onclick` 미사용), 인라인 `style="..."` 미사용, 외부 프레임워크 미사용 |
-| **인터랙션 & 상태 유지** | 햄버거 메뉴(`classList.toggle('active')`), 부드러운 스크롤, 다크 모드 `localStorage` 유지, 스크롤 헤더(`60px`), 스크롤 탑(`300px`), `IntersectionObserver(0.2)`, 문의 폼 검증(`preventDefault`) |
-| **GitHub API 비동기** | `fetch` + `async/await` + `try/catch`로 저장소 호출, **로딩 / 성공 / 에러(403·429 포함 + 재시도) / 빈 상태** UI 분리 |
+웹사이트 하나를 만드는 일은 **집을 짓는 과정**과 똑같습니다.
 
-### 인터랙션 기준값 (과제 명시 항목)
-| 항목 | 적용 기준값 | 코드 위치 |
+| 파일 | 역할 (집 짓기 비유) | 이 프로젝트에서 한 일 |
 | :--- | :--- | :--- |
-| 네비게이션 스타일 변경 (`.scrolled`) | 스크롤 **`60px`** 이상 | `js/main.js` — `CONFIG.headerScrollThreshold` |
-| 스크롤 탑 버튼 표시 (`.visible`) | 스크롤 **`300px`** 이상 | `js/main.js` — `CONFIG.scrollTopThreshold` |
-| 스크롤 등장 애니메이션 (`IntersectionObserver`) | **`threshold: 0.2`** | `js/main.js` — `CONFIG.revealObserverThreshold` |
-| 반응형 브레이크포인트 | **`768px`**(태블릿), **`1024px`**(데스크톱) | `css/style.css` — `@media (min-width: ...)` |
+| **`index.html`** | **집의 뼈대와 방 구조** (현관, 거실, 방, 창문) | 제목, 자기소개, 기술 목록, 프로젝트, 문의 폼 등 화면에 들어갈 내용과 구조를 작성 |
+| **`css/style.css`** | **인테리어와 가구 배치** (벽지 색, 조명, 여백) | 무채색 디자인, 다크 모드 색상 전환, 휴대폰·태블릿·PC 크기에 맞춘 자동 배치 |
+| **`js/main.js`** | **전기·스위치·자동화** (불 켜기, 자동문, 택배 받기) | 버튼 클릭 반응, 스크롤 효과, GitHub에서 실시간으로 프로젝트 목록 가져오기, 폼 검사 |
+
+> **왜 외부 라이브러리를 안 썼나요?**  
+> React나 Vue 같은 유명 도구들도 결국 마지막에는 브라우저가 알아들을 수 있는 **HTML·CSS·JavaScript로 번역**되어 실행됩니다. 이 과제는 그 기본 원리(**"사용자가 누르면 → 데이터가 바뀌고 → 화면이 다시 그려진다"**)를 바닥부터 직접 구현해 이해하는 것이 핵심입니다.
 
 ---
 
-## 2. 핵심 개념 설명 (과제 목표 6가지)
+## 2. 한눈에 보는 구현 기능 & 기준값
 
-발표나 코드 리뷰에서 바로 설명할 수 있도록 실제 구현 코드 기준으로 정리했습니다.
+### 필수 요구사항 & 코드 제약 체크리스트
+- **폴더 역할 분리:** `index.html`, `css/`, `js/`, `images/`, `.vscode/`(Live Server 설정)
+- **6개 핵심 구역:** Hero(첫인사) · About(자기소개) · Skills(기술) · Projects(GitHub 연동) · Contact(문의 폼) · Footer(저작권·링크)
+- **코드 규칙 준수:** 외부 프레임워크 미사용 / `var` 미사용(`const`·`let`만 사용) / HTML `onclick` 미사용(`addEventListener` 사용) / 인라인 `style="..."` 미사용
+- **보너스 과제 (3 / 4 완료):**
+  1. **언어별 프로젝트 필터링** — 버튼 클릭 시 해당 언어의 프로젝트만 추려서 표시 (`filter`)
+  2. **Hero 타이핑 효과** — 소개 문구가 타자기처럼 한 글자씩 입력·삭제되며 순환 (동작 줄이기 설정 존중)
+  3. **OS 시스템 다크 모드 자동 감지** — 처음 접속 시 컴퓨터/휴대폰의 다크 모드 설정을 자동 반영 (`prefers-color-scheme`)
+  - *(미구현 1개: Formspree/EmailJS 실제 메일 발송 — 외부 키 없이 클라이언트 검증 연습용 폼으로 구성)*
 
-### ① HTML 시맨틱 태그: 왜 썼고 어떤 기준으로 나눴나요?
-`div`만으로 페이지를 감싸면 브라우저·검색 엔진·스크린 리더가 문서의 구조를 파악하기 어렵습니다. 그래서 각 영역의 **의미와 역할**에 따라 태그를 나눴습니다. (`index.html`)
-- `<header>` / `<nav>`: 상단 고정 영역과 섹션 이동 앵커 메뉴
-- `<main>` / `<section>`: 핵심 본문과 주제별 구역(Hero, About, Skills, Projects, Contact)
-- `<article>`: 독립적인 콘텐츠 단위(자기소개 본문, 기술 카드, GitHub 프로젝트 카드)
-- `<footer>`: 저작권 및 외부 소셜 링크
-- `<label for="...">`와 `id`를 1:1로 매칭하고, 모든 `<img>`에 의미 있는 `alt`를 넣어 접근성을 챙겼습니다.
+### 인터랙션 기준값 (과제 명시 항목)
+| 동작 | 기준값 | 설명 |
+| :--- | :--- | :--- |
+| 상단 메뉴 배경/그림자 변화 (`.scrolled`) | 스크롤 **`60px`** 이상 | 페이지를 살짝 내리면 메뉴 바가 본문과 구분되도록 배경·그림자 추가 (`CONFIG.headerScrollThreshold`) |
+| 맨 위로 이동 버튼 표시 (`.visible`) | 스크롤 **`300px`** 이상 | 어느 정도 내려갔을 때만 우측 하단에 `↑` 버튼 표시 (`CONFIG.scrollTopThreshold`) |
+| 섹션 등장 애니메이션 (`IntersectionObserver`) | **`threshold: 0.2`** | 각 구역이 화면에 20% 이상 보일 때 부드럽게 나타남 (`CONFIG.revealObserverThreshold`) |
+| 반응형 화면 전환 기준 | **`768px`** / **`1024px`** | 모바일 기본 → 768px(태블릿: 가로 메뉴 펼침) → 1024px(데스크톱: 여백 확대) |
 
-### ② CSS Flexbox vs Grid: 차이와 선택 기준은 무엇인가요?
-- **Flexbox (1차원 정렬):** 한 줄 안에서 아이템을 배치할 때 적합합니다. 상단 네비게이션 바(`.navbar`)에서 로고는 왼쪽, 메뉴와 버튼은 오른쪽으로 정렬하는 데 사용했습니다.
-- **CSS Grid (2차원 배치):** 행과 열을 동시에 제어해야 하는 카드 목록에 적합합니다. Projects 영역(`.projects-grid`)에 `grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr))`를 적용해 화면 크기에 따라 카드 열 수가 자동으로 맞춰지도록 구현했습니다.
+---
 
-### ③ DOM 선택과 이벤트 연결은 어떻게 동작하나요?
-HTML에 `onclick`을 넣지 않고 JavaScript에서 구조와 동작을 분리했습니다. (`js/main.js`)
-1. `querySelector` / `querySelectorAll`로 필요한 요소를 상단 `dom` 객체에 모아 참조합니다.
-2. `bindEvents()`에서 `click`, `submit`, `scroll`, `input` 이벤트를 `addEventListener`로 연결합니다.
-3. API 응답 후에 동적으로 만들어지는 **언어 필터 버튼**과 **다시 시도 버튼**은 부모 컨테이너에 이벤트를 거는 **이벤트 위임(`event.target.closest()`)**으로 처리해, DOM이 다시 렌더링되어도 이벤트가 끊기지 않습니다.
+## 3. 쉽게 이해하고 깊게 답하는 핵심 원리 6가지
 
-### ④ 화살표 함수, 구조분해 할당, 배열 메서드는 왜·어떻게 썼나요?
-코드의 의도를 간결하고 읽기 쉽게 드러내기 위해 ES6+ 문법을 적극 활용했습니다. (`js/main.js`)
-- **화살표 함수:** 콜백과 렌더링 함수를 간결하게 표현 (`const renderTheme = () => { ... }`)
-- **구조분해 할당:** GitHub 응답 객체에서 필요한 필드만 추출 (`const { name, description, language, stargazers_count: stars } = repo`)
-- **`filter()`:** 포크(`fork`) 저장소를 제외하고, 선택한 언어에 해당하는 프로젝트만 필터링
-- **`map()` + 템플릿 리터럴:** 프로젝트 배열을 HTML 카드 문자열로 변환해 한 번에 렌더링
-- **`forEach()`:** 여러 DOM 요소(네비게이션 링크, 폼 입력 필드, 스크롤 애니메이션 섹션)를 순회하며 이벤트·옵저버 연결
+초보자에게 설명할 때의 **쉬운 개념**과, 깊이 있는 질문이 들어왔을 때의 **기술적 근거(Why)**를 함께 정리했습니다.
 
-### ⑤ 비동기(`fetch`, `async/await`)와 로딩/성공/에러/빈 상태는 어떻게 표현했나요?
-외부 API(`https://api.github.com/users/zxcvxzxcv/repos`)는 네트워크 지연이나 실패 가능성이 있으므로 `async/await`와 `try/catch`로 감싸 **4가지 상태**를 UI로 명확히 분기했습니다.
-- **로딩 상태 (`loading`):** 요청 직전 스피너와 `"프로젝트를 불러오는 중..."` 표시
-- **성공 상태 (`success`):** 언어 필터 버튼과 프로젝트 카드 그리드 렌더링
-- **에러 상태 (`error`):** `403`/`429`(시간당 60회 레이트 리밋) 및 네트워크 오류 시 `"프로젝트를 불러올 수 없습니다."` + 사유 안내 + **다시 시도** 버튼 표시
-- **빈 상태 (`empty`):** 저장소가 없거나 필터 결과가 0개일 때 `"표시할 프로젝트가 없습니다."` 안내
+### ① HTML 시맨틱 태그 — "방마다 이름표를 붙이는 이유"
+- **쉽게 설명하면:** 집을 지을 때 모든 방에 그냥 `방1`, `방2`(`<div>`)라고 적는 대신 **현관(`<header>`), 안내판(`<nav>`), 거실(`<main>`), 방(`<section>`), 액자(`<article>`), 바닥(`<footer>`)**처럼 용도에 맞는 이름표를 붙이는 것입니다.
+- **깊게 물어본다면 (Why?):**
+  - 눈이 보이지 않는 사용자가 쓰는 **스크린 리더**가 "여기가 메뉴이고, 여기가 본문이다"라고 정확히 읽어줄 수 있습니다. (`skip-link`, `aria-label`, 이미지 `alt`, `<label for>`-`id` 연결 포함)
+  - 구글 같은 **검색 엔진(SEO)**이 문서의 중요 구조를 잘 파악합니다.
+  - 개발자가 나중에 코드를 봐도 구조를 한눈에 파악해 유지보수하기 쉽습니다.
 
-### ⑥ "이벤트 → 상태 변경 → DOM 업데이트" 흐름 (React의 기초)
-React의 `state` 기반 렌더링 구조를 바닐라 JS로 직접 구현하기 위해, 모든 UI 상태를 중앙 `state` 객체 하나에서 관리하고 전용 `render*()` 함수만 DOM을 바꾸도록 설계했습니다.
+### ② CSS Flexbox vs Grid & 모바일 퍼스트 — "한 줄 진열 vs 바둑판 진열"
+- **쉽게 설명하면:**
+  - **Flexbox**는 책꽂이 **한 줄(1차원)**에 왼쪽·오른쪽 간격을 맞춰 나란히 세울 때 씁니다. → 상단 메뉴 바(`.navbar`: 로고 왼쪽, 메뉴 오른쪽)
+  - **CSS Grid**는 진열장 **바둑판(2차원: 가로·세로)**처럼 카드를 규칙적으로 채울 때 씁니다. → 프로젝트 카드 목록(`.projects-grid`)
+- **깊게 물어본다면 (Why?):**
+  - 프로젝트 카드 개수는 GitHub API 결과에 따라 매번 달라집니다. Grid의 `repeat(auto-fit, minmax(min(100%, 260px), 1fr))`를 쓰면 미디어 쿼리를 일일이 쓰지 않아도 화면 폭에 맞춰 1열 → 2열 → 3열로 자동 배치됩니다.
+  - **모바일 퍼스트**로 좁은 화면(모바일) 스타일을 먼저 작성하고 `@media (min-width: 768px / 1024px)`로 넓혀 가면, 모바일 기기가 불필요한 데스크톱 스타일을 덮어쓰는 비용을 줄이고 코드가 간결해집니다.
+  - **다크 모드**는 `:root`에 색상 변수(`--color-bg`, `--color-text` 등)를 모아두고 `[data-theme="dark"]`에서 변수 값만 바꿔치기하므로, 요소마다 다크 모드 CSS를 중복 작성할 필요가 없습니다.
+
+### ③ DOM 선택 & 이벤트 연결 — "스위치와 전구를 따로 연결하기"
+- **쉽게 설명하면:** HTML(벽지)에 직접 `onclick` 전선을 박아 넣지 않고, JavaScript(배전함)에서 `querySelector`로 전구(화면 요소)를 찾은 뒤 `addEventListener`로 스위치(클릭·입력·스크롤)를 깔끔하게 연결합니다.
+- **깊게 물어본다면 (Why?):**
+  - `<script src="./js/main.js" defer>`의 **`defer`** 속성 덕분에 HTML을 끝까지 다 읽고 화면 뼈대가 만들어진 뒤에 JS가 실행되므로, `querySelector`가 `null`을 반환하는 오류를 막고 페이지 로딩 속도도 떨어뜨리지 않습니다.
+  - 언어 필터 버튼과 '다시 시도' 버튼은 GitHub API 응답이 온 뒤에야 생기는 동적 요소입니다. 버튼마다 일일이 이벤트를 붙이지 않고 부모 요소에 한 번만 걸어두는 **이벤트 위임(`event.target.closest()`)**을 써서 메모리 낭비와 이벤트 유실을 방지했습니다.
+
+### ④ ES6+ 문법과 `map` / `filter` — "데이터를 깔끔하게 고르고 포장하기"
+- **쉽게 설명하면:** GitHub에서 받아온 창고 목록(배열) 중에서,
+  - **`filter()`**는 "남의 걸 복사한 프로젝트(fork)는 빼고, 내가 선택한 언어만 **골라내는 체**" 역할이고,
+  - **`map()`**은 골라낸 데이터를 화면에 보여줄 **카드 모양으로 하나씩 포장**해 주는 역할입니다.
+- **깊게 물어본다면 (Why?):**
+  - `var`는 함수 스코프와 호이스팅 때문에 의도치 않은 값 덮어쓰기 버그가 생기기 쉬워, 블록 스코프를 가진 **`const`(기본)와 `let`(재할당 필요 시)만** 사용했습니다.
+  - **구조분해 할당**(`const { name, description, stargazers_count: stars } = repo`)을 쓰면 `repo.stargazers_count`를 반복하지 않고 필요한 속성만 명확한 이름으로 꺼낼 수 있습니다.
+  - **템플릿 리터럴**로 HTML 카드를 조립할 때는, 외부 데이터에 악성 `<script>`가 섞여 들어오는 **XSS 공격을 막기 위해 `escapeHtml()`로 특수문자를 안전하게 치환**했습니다.
+
+### ⑤ 비동기(`fetch`, `async/await`)와 4가지 상태 UI — "택배를 기다리는 동안 화면이 멈추지 않게"
+- **쉽게 설명하면:** 다른 사이트(GitHub)에 데이터를 요청하는 것은 **택배를 시키는 것**과 같습니다. 택배가 올 때까지 집안 모든 일을 멈추면 안 되므로(비동기), 기다리는 동안에는 "배달 중"을 보여주고 도착 결과에 따라 화면을 다르게 보여줍니다.
+- **깊게 물어본다면 (Why?):**
+  - `fetch`는 Promise를 반환하며, `async/await`와 `try/catch`를 함께 쓰면 비동기 코드를 위에서 아래로 읽히는 동기 코드처럼 작성하면서도 네트워크 장애와 HTTP 오류를 한 곳에서 안전하게 잡을 수 있습니다.
+  - 실제 서비스에서 반드시 챙겨야 하는 **4가지 상태**를 모두 구현했습니다:
+    1. **로딩 (`loading`):** 요청 시작 즉시 스피너 + `"프로젝트를 불러오는 중..."`
+    2. **성공 (`success`):** 언어 필터 버튼 + 프로젝트 카드 그리드 렌더링
+    3. **에러 (`error`):** 비인증 GitHub API의 시간당 60회 제한(**`403`/`429`**)이나 네트워크 오류 시 안내 문구 + **다시 시도 버튼** 제공
+    4. **빈 상태 (`empty`):** 공개 저장소가 없거나 필터 결과가 0개일 때 `"표시할 프로젝트가 없습니다."` 안내
+
+### ⑥ "이벤트 → 상태 변경 → 화면 업데이트" — "React를 배우기 전 가장 중요한 원리"
+- **쉽게 설명하면:** 버튼을 누르자마자 화면을 여기저기 직접 고치면 나중에 꼬이기 쉽습니다. 대신 **중앙 메모장(`state`)에 현재 상태만 먼저 적어두고, 화면 그리는 담당자(`render` 함수)가 그 메모장을 보고 화면을 다시 그리게** 만들었습니다.
+- **깊게 물어본다면 (Why?):**
+  - 이것이 바로 React의 **`useState` → 리렌더링(단방향 데이터 흐름)**의 원형입니다. 상태가 한곳(`state`)에 모여 있어서(단일 진실 공급원, Single Source of Truth) 화면 불일치 버그가 줄어들고, 어느 시점에 왜 화면이 바뀌었는지 추적하기 쉽습니다.
 
 ```mermaid
 flowchart LR
-    A["사용자 이벤트 / API 응답"] --> B["중앙 state 변경"]
-    B --> C["전용 render 함수 호출"]
-    C --> D["DOM & 화면 업데이트"]
+    A["1. 사용자 행동 / API 응답\n(클릭, 입력, 스크롤, fetch)"] --> B["2. 중앙 메모장 갱신\n(state 값 변경)"]
+    B --> C["3. 그리기 함수 실행\n(renderTheme / renderProjects 등)"]
+    C --> D["4. 화면(DOM) 자동 반영\n(색상, 카드, 에러 문구 변경)"]
 ```
 
-| 기능 흐름 | 사용자 이벤트 | 상태 변경 (`state`) | DOM 업데이트 (`render`) |
+| 기능 | 1. 트리거 이벤트 | 2. 바뀌는 상태 (`state`) | 3. 화면 업데이트 (`render`) |
 | :--- | :--- | :--- | :--- |
-| **다크 모드** | 테마 버튼 클릭 / OS 테마 변경 | `state.theme` 변경 + `localStorage` 저장 | `renderTheme()` → `data-theme` 속성·버튼 텍스트 전환 |
-| **모바일 메뉴** | 햄버거 클릭 / `Escape` 키 | `state.isMenuOpen` 토글 | `renderMenu()` → `classList.toggle('active')` |
-| **프로젝트 조회** | 페이지 로드 / 다시 시도 클릭 | `state.projectsStatus`, `state.projects`, `state.errorMessage` | `renderProjects()` → 로딩/성공/에러/빈 상태 전환 |
-| **언어 필터링** | 필터 버튼 클릭 | `state.selectedLanguage` 변경 | `renderFilterButtons()`, `renderProjects()` → `filter()` 결과 반영 |
-| **문의 폼 검증** | `input` 입력 / `submit` (`preventDefault`) | `state.form` (`values`, `touched`, `errors`, `submitStatus`) | `renderForm()` → 필드별 오류 및 성공 메시지 표시 |
+| **다크 모드** | 테마 버튼 클릭 / OS 설정 변경 | `state.theme` + `localStorage` 저장 | `renderTheme()` → `data-theme` 전환 (새로고침해도 유지) |
+| **모바일 메뉴** | 햄버거 버튼 클릭 / `Esc` 키 | `state.isMenuOpen` (`true`/`false`) | `renderMenu()` → `classList.toggle('active')` |
+| **GitHub 프로젝트** | 페이지 로드 / 다시 시도 클릭 | `state.projectsStatus`, `state.projects`, `state.errorMessage` | `renderProjects()` → 로딩/성공/에러/빈 상태 전환 |
+| **언어 필터** | 언어 버튼 클릭 | `state.selectedLanguage` | `renderFilterButtons()` + `renderProjects()` → `filter()` 결과 표시 |
+| **문의 폼** | 글자 입력(`input`) / 제출(`submit`) | `state.form` (`values`, `touched`, `errors`, `submitStatus`) | `renderForm()` → 필드별 오류 표시 및 `preventDefault()` 후 성공 안내 |
 
 ---
 
-## 3. 보너스 과제 구현 현황 (3 / 4 완료)
+## 4. 자주 나오는 심화 질문 Q&A
 
-| 보너스 항목 | 구현 여부 | 설명 |
-| :--- | :---: | :--- |
-| **프로젝트 언어별 필터링** | 완료 | 저장소 언어를 자동 수집해 필터 버튼을 만들고 `array.filter()`로 실시간 필터링 |
-| **Hero 타이핑 효과** | 완료 | 핵심 문구가 한 글자씩 입력·삭제되며 순환 (`prefers-reduced-motion` 접근성 존중) |
-| **시스템 다크 모드 감지** | 완료 | `localStorage` 저장값이 없으면 `prefers-color-scheme: dark` 감지 및 변경 이벤트 반영 |
-| **폼 실제 전송 (Formspree / EmailJS)** | 미구현 | 외부 서비스 키 없이 동작하는 클라이언트 유효성 검사 연습 폼으로 구성 |
+- **Q. 다크 모드가 새로고침해도 유지되는 원리가 뭔가요?**  
+  A. 브라우저 안에 있는 작은 보관함인 **`localStorage`**에 `'dark'` 또는 `'light'` 문자열을 저장해 둡니다. 페이지가 다시 열릴 때 `getInitialTheme()`가 이 값을 먼저 꺼내 쓰고, 저장된 값이 없으면 OS 설정(`prefers-color-scheme`)을 따라갑니다.
+- **Q. 문의 폼 제출 시 페이지가 새로고침되지 않는 이유는?**  
+  A. HTML `<form>`은 기본적으로 제출하면 서버로 이동하며 새로고침을 일으킵니다. `handleFormSubmit` 맨 첫 줄에서 **`event.preventDefault()`**로 기본 동작을 막고, JavaScript가 이름·이메일 정규식·메시지 길이를 검사한 뒤 화면에 바로 결과를 표시합니다.
+- **Q. `innerHTML` 대신 `textContent`를 쓴 곳과 구분한 기준이 있나요?**  
+  A. 단순 글자만 바꾸는 곳(에러 메시지, 버튼 라벨, 타이핑 문구)은 안전하고 빠른 **`textContent`**를 썼고, HTML 태그 구조를 통째로 만들어 넣어야 하는 프로젝트 카드·필터 영역만 **`innerHTML` + `escapeHtml()`**을 함께 사용했습니다.
 
 ---
 
-## 4. 사용 기술 & 프로젝트 구조
-
-- **Frontend:** HTML5, CSS3 (Custom Properties, Flexbox, Grid, Media Queries), Vanilla JavaScript (ES6+, Fetch API, Intersection Observer, LocalStorage)
-- **Font:** Google Fonts (`Noto Sans KR`)
-- **Deploy:** GitHub Pages (`main` 브랜치 루트 배포)
+## 5. 프로젝트 구조 & 실행 방법
 
 ```text
 portfolio/
@@ -126,15 +146,12 @@ portfolio/
 └── README.md             # 프로젝트 및 발표 설명 문서
 ```
 
----
-
-## 5. 로컬 실행 방법
-
-1. **VS Code Live Server:** 폴더를 연 뒤 `index.html`에서 우클릭 → **Open with Live Server**
-2. **Python 정적 서버:**
+### 로컬에서 직접 실행해 보기
+1. **VS Code + Live Server (권장):** `portfolio` 폴더를 열고 `index.html` 우클릭 → **Open with Live Server**
+2. **터미널 정적 서버:**
    ```bash
    python3 -m http.server 8000
    ```
    브라우저에서 `http://localhost:8000` 접속
 
-> 다른 GitHub 계정의 저장소를 연결하려면 `js/main.js` 상단의 `CONFIG.githubUsername` 값만 변경하면 됩니다.
+> 다른 GitHub 계정의 저장소를 불러오려면 `js/main.js` 상단의 `CONFIG.githubUsername` 값만 바꾸면 됩니다.

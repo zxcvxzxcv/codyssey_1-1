@@ -120,7 +120,8 @@ const getInitialTheme = () => {
   return prefersDark ? 'dark' : 'light';
 };
 
-// 상태(state.theme)를 기반으로 html[data-theme] 속성과 버튼 라벨을 DOM에 반영
+// 상태(state.theme)를 기반으로 html[data-theme], 버튼 텍스트, aria-pressed/aria-label을 함께 갱신
+// 접근성(스크린 리더) 사용자가 현재 다크 모드 활성화 상태와 클릭 시 동작을 정확히 인지하도록 동기화
 const renderTheme = () => {
   const isDark = state.theme === 'dark';
   dom.root.setAttribute('data-theme', state.theme);
@@ -428,13 +429,13 @@ const renderProjects = () => {
     return;
   }
 
-  // 보너스: Array.filter()로 선택된 언어의 프로젝트만 선별
+  // 1단계(filter): 선택된 언어 조건에 맞는 프로젝트만 선별
   const filteredProjects =
     state.selectedLanguage === 'All'
       ? state.projects
       : state.projects.filter(({ language }) => language === state.selectedLanguage);
 
-  // 상태 3: 빈 데이터 (저장소가 없거나 선택 언어 결과가 0개일 때)
+  // 상태 3: 빈 데이터 (공개 저장소가 0개이거나, 선택한 언어 필터 결과가 0개일 때)
   if (state.projectsStatus === 'empty' || filteredProjects.length === 0) {
     dom.projectsContainer.innerHTML = `
       <div class="state-box">
@@ -451,12 +452,13 @@ const renderProjects = () => {
     return;
   }
 
-  // 상태 4: 성공 (Array.map()으로 카드 목록 생성 후 CSS Grid 컨테이너에 삽입)
+  // 2단계(map): filter로 거른 배열을 카드 HTML 문자열로 변환해 CSS Grid 컨테이너에 한 번에 렌더링
   const cardsHtml = filteredProjects.map(createProjectCardMarkup).join('');
   dom.projectsContainer.innerHTML = `<div class="projects-grid">${cardsHtml}</div>`;
 };
 
-// fetch + async/await + try/catch로 GitHub 공개 저장소 비동기 호출
+// fetch + async/await + try/catch 비동기 흐름:
+// 로딩 표시 → HTTP 상태 검사(403/429·404·!ok 예외 처리) → JSON 파싱/fork 제외 → success|empty 또는 catch(error) 렌더
 const fetchGitHubProjects = async () => {
   state.projectsStatus = 'loading';
   state.errorMessage = '';
@@ -505,7 +507,8 @@ const fetchGitHubProjects = async () => {
   renderProjects();
 };
 
-// 이벤트 위임: 동적으로 생성되는 언어 필터 버튼 클릭을 부모 컨테이너에서 처리
+// 이벤트 위임으로 중복 등록 제어: 필터 버튼이 다시 렌더링될 때마다 리스너를 재등록하지 않고
+// 부모 컨테이너(#project-filters)에 1회만 등록해 이벤트 중복 실행과 메모리 누수를 방지
 const handleFilterClick = (event) => {
   const button = event.target.closest('.filter-btn');
   if (!button) {
@@ -521,7 +524,7 @@ const handleFilterClick = (event) => {
   renderProjects();
 };
 
-// 이벤트 위임: 에러 화면의 '다시 시도' 버튼 클릭 시 API 재호출
+// 이벤트 위임으로 중복 등록 제어: 에러 화면이 반복 렌더링되어도 부모 컨테이너에서 1회만 위임 처리
 const handleProjectsContainerClick = (event) => {
   const retryButton = event.target.closest('[data-action="retry-projects"]');
   if (retryButton) {
@@ -530,7 +533,10 @@ const handleProjectsContainerClick = (event) => {
 };
 
 /* ==========================================================================
-   6. 문의 폼 유효성 검사 흐름: input/submit → state.form 갱신 → renderForm()
+   6. 문의 폼 유효성 검사 흐름 (필수값 체크 + 이메일 형식 검증 + 입력 즉시 인라인 피드백)
+      - input 이벤트 발생 즉시 validateField()로 필수 입력과 이메일 정규식을 검사
+      - state.form에 결과 저장 후 renderForm()이 입력란 바로 아래 에러 문구와 테두리 클래스를 즉시 갱신
+      - submit 시 preventDefault()로 새로고침을 막고 전체 필드 재검증 후 성공 메시지 출력
    ========================================================================== */
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -654,8 +660,17 @@ const handleFormSubmit = (event) => {
 
 /* ==========================================================================
    7. 이벤트 일괄 연결(addEventListener) 및 앱 초기화
+   - eventsBound 가드로 bindEvents()의 중복 실행을 막아 동일 요소에 리스너가 중복 등록되는 것을 제어
+   - 동적 생성 요소(필터/재시도 버튼)는 부모 컨테이너 이벤트 위임으로 1회만 등록해 중복 실행·메모리 누수 방지
    ========================================================================== */
+let eventsBound = false;
+
 const bindEvents = () => {
+  if (eventsBound) {
+    return;
+  }
+  eventsBound = true;
+
   dom.themeToggleBtn.addEventListener('click', handleThemeToggle);
   dom.hamburgerBtn.addEventListener('click', handleHamburgerClick);
   dom.scrollTopBtn.addEventListener('click', handleScrollTop);

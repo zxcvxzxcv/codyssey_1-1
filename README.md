@@ -21,7 +21,6 @@
   - 상단 고정 영역(`<header>`, `<nav>`), 핵심 본문(`<main>`), 5개 구역(`<section>`: Hero·About·Skills·Projects·Contact), 독립 콘텐츠 카드(`<article>`), 맨 아래 저작권 영역(`<footer>`)으로 역할을 나눴습니다.
 - **접근성 보조 장치** *(키보드·화면 낭독기 사용자를 위한 배려)*:
   - 메뉴를 한 번에 건너뛰는 `skip-link`, 사진 설명인 이미지 `alt`, 글자를 눌러도 입력 칸이 선택되는 `<label for>`-`id` 연결을 적용했습니다.
-  - 다크 모드 켜짐 여부(`aria-pressed`), 메뉴 열림 여부(`aria-expanded`), API·폼 오류 자동 알림(`aria-live`, `aria-describedby`)처럼 화면의 상태 변화를 소리로 읽어줄 수 있게 함께 갱신합니다.
 
 ![시맨틱 태그 페이지 구조도](images/semantic-layout.svg)
 

@@ -19,7 +19,7 @@
 - **왜 썼나요?**: 의미 없는 빈 상자(`<div>`)만 쓰면 구조를 파악하기 어렵지만, 역할 이름표가 붙은 시맨틱 태그를 쓰면 사람·검색엔진·스크린 리더가 문서 구조를 정확히 이해합니다.
 - **우리 페이지 구조** ([`index.html`](index.html#L21-L249)):
   - 상단 고정 영역(`<header>`, `<nav>`), 핵심 본문(`<main>`), 5개 구역(`<section>`: Hero·About·Skills·Projects·Contact), 독립 콘텐츠 카드(`<article>`), 맨 아래 저작권 영역(`<footer>`)으로 역할을 나눴습니다.
-- **접근성 보조 장치**: 키보드 사용자가 반복 메뉴를 건너뛰는 `skip-link`, 모든 이미지의 `alt`, 폼 입력란의 `<label for>`-`id` 매칭, 그리고 상태 변화를 읽어주는 `aria-pressed`(다크 모드)·`aria-expanded`(모바일 메뉴)·`aria-live`/`aria-describedby`(API·폼 오류 알림)를 함께 적용했습니다.
+- **접근성 보조 장치**: 키보드 사용자를 위해 메뉴를 건너뛰는 skip-link를 넣었고, 스크린 리더가 사진 설명(alt), 입력 칸 이름(label-id), 다크 모드·메뉴·오류 같은 상태 변화(aria 속성)를 정확히 읽어줄 수 있게 접근성까지 챙겼습니다.
 
 ![시맨틱 태그 페이지 구조도](images/semantic-layout.svg)
 

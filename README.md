@@ -117,11 +117,6 @@ flowchart LR
 - **Hero 타이핑 효과**: 소개 문구가 타자기처럼 한 글자씩 입력·삭제되며 순환 (`prefers-reduced-motion` 설정 존중)
 - **시스템 다크 모드 감지**: `localStorage` 저장값이 없으면 `prefers-color-scheme: dark`로 OS 다크 모드 자동 감지 및 실시간 반영
 
-## 탐색 인터랙션 연결 & 스크롤 기준값
-모바일 햄버거 메뉴(섹션 링크 클릭 시 자동 닫힘), 스크롤 위치 감지, 등장 애니메이션이 하나의 페이지 탐색 흐름으로 연결됩니다.
-- **상단 메뉴 배경/그림자 변경 (`.scrolled`)**: 화면을 `60px` 이상 내렸을 때 (`CONFIG.headerScrollThreshold`)
-- **맨 위로(`↑`) 버튼 표시 (`.visible`)**: 화면을 `300px` 이상 내렸을 때 (`CONFIG.scrollTopThreshold`)
-- **섹션 등장 애니메이션 (`IntersectionObserver`)**: 각 구역이 화면에 `20%` (`threshold: 0.2`) 이상 보일 때 (`CONFIG.revealObserverThreshold`)
 
 ## 로컬 실행 방법
 1. **VS Code + Live Server (권장)**: `portfolio` 폴더를 열고 `index.html` 우클릭 → **Open with Live Server**

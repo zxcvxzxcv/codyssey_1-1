@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 510" width="660" height="510" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+  <rect width="660" height="510" rx="14" fill="#fafafa" stroke="#e4e4e7" stroke-width="2"/>
+  <text x="24" y="34" font-size="16" font-weight="800" fill="#111111">시맨틱 태그 페이지 구조 (위 → 아래 실제 화면 순서)</text>
+
+  <!-- header / nav -->
+  <rect x="24" y="50" width="612" height="48" rx="8" fill="#18181b"/>
+  <text x="42" y="79" font-size="13" font-weight="700" fill="#ffffff">상단 (&lt;header&gt;)</text>
+  <rect x="166" y="60" width="454" height="28" rx="6" fill="#27272a" stroke="#52525b" stroke-width="1.2"/>
+  <text x="182" y="79" font-size="12" fill="#f4f4f5">메뉴 (&lt;nav&gt;)  로고 · 홈 · 소개 · 기술 · 프로젝트 · 문의 · 다크 모드</text>
+
+  <!-- main -->
+  <rect x="24" y="110" width="612" height="332" rx="8" fill="#ffffff" stroke="#18181b" stroke-width="1.6"/>
+  <text x="42" y="135" font-size="13" font-weight="700" fill="#111111">핵심 본문 (&lt;main&gt;) — 위에서 아래로 5개 주제별 구역(&lt;section&gt;)</text>
+
+  <!-- 1. Hero -->
+  <rect x="44" y="148" width="572" height="40" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.2"/>
+  <text x="62" y="173" font-size="13" font-weight="700" fill="#111111">1. Hero (&lt;section&gt;)</text>
+  <text x="244" y="173" font-size="12" fill="#52525b">인사말 · 타이핑 효과(보너스) · 프로젝트 보기 / 문의하기 버튼</text>
+
+  <!-- 2. About -->
+  <rect x="44" y="196" width="572" height="40" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.2"/>
+  <text x="62" y="221" font-size="13" font-weight="700" fill="#111111">2. About (&lt;section&gt;)</text>
+  <text x="244" y="221" font-size="12" fill="#52525b">프로필 이미지(alt 포함) · 자기소개(&lt;article&gt;)</text>
+
+  <!-- 3. Skills -->
+  <rect x="44" y="244" width="572" height="40" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.2"/>
+  <text x="62" y="269" font-size="13" font-weight="700" fill="#111111">3. Skills (&lt;section&gt;)</text>
+  <text x="244" y="269" font-size="12" fill="#52525b">HTML · CSS · JavaScript 기술 카드(&lt;article&gt;)</text>
+
+  <!-- 4. Projects -->
+  <rect x="44" y="292" width="572" height="84" rx="6" fill="#f4f4f5" stroke="#18181b" stroke-width="1.5"/>
+  <text x="62" y="315" font-size="13" font-weight="700" fill="#111111">4. Projects (&lt;section&gt;) — 언어 필터 + GitHub 저장소 카드</text>
+  <rect x="62" y="326" width="170" height="38" rx="6" fill="#ffffff" stroke="#52525b" stroke-width="1.2"/>
+  <text x="147" y="350" text-anchor="middle" font-size="12" font-weight="700" fill="#18181b">카드 1 (&lt;article&gt;)</text>
+  <rect x="245" y="326" width="170" height="38" rx="6" fill="#ffffff" stroke="#52525b" stroke-width="1.2"/>
+  <text x="330" y="350" text-anchor="middle" font-size="12" font-weight="700" fill="#18181b">카드 2 (&lt;article&gt;)</text>
+  <rect x="428" y="326" width="170" height="38" rx="6" fill="#ffffff" stroke="#52525b" stroke-width="1.2"/>
+  <text x="513" y="350" text-anchor="middle" font-size="12" font-weight="700" fill="#18181b">카드 3 (&lt;article&gt;)</text>
+
+  <!-- 5. Contact -->
+  <rect x="44" y="386" width="572" height="40" rx="6" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1.2"/>
+  <text x="62" y="411" font-size="13" font-weight="700" fill="#111111">5. Contact (&lt;section&gt;)</text>
+  <text x="244" y="411" font-size="12" fill="#52525b">이름 · 이메일 · 메시지 문의 폼 (&lt;label for&gt;-id 매칭)</text>
+
+  <!-- footer -->
+  <rect x="24" y="454" width="612" height="38" rx="8" fill="#e4e4e7" stroke="#a1a1aa" stroke-width="1.4"/>
+  <text x="42" y="478" font-size="13" font-weight="700" fill="#18181b">하단 (&lt;footer&gt;)   저작권 표시 · GitHub / Email 링크</text>
+</svg>

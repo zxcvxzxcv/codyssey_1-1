@@ -110,9 +110,18 @@ const formatDate = (isoString) => {
    1. 다크 모드 흐름: 클릭/OS 변경 → state.theme 갱신 & localStorage 저장 → renderTheme()
    ========================================================================== */
 // 초기 테마 결정: 1순위 localStorage 저장값, 2순위 OS 시스템 다크 모드(보너스)
+const getSavedTheme = () => {
+  try {
+    const savedTheme = localStorage.getItem(CONFIG.themeStorageKey);
+    return savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : null;
+  } catch {
+    return null;
+  }
+};
+
 const getInitialTheme = () => {
-  const savedTheme = localStorage.getItem(CONFIG.themeStorageKey);
-  if (savedTheme === 'light' || savedTheme === 'dark') {
+  const savedTheme = getSavedTheme();
+  if (savedTheme) {
     return savedTheme;
   }
 
@@ -136,7 +145,11 @@ const renderTheme = () => {
 const setTheme = (nextTheme, { persist = true } = {}) => {
   state.theme = nextTheme;
   if (persist) {
-    localStorage.setItem(CONFIG.themeStorageKey, nextTheme);
+    try {
+      localStorage.setItem(CONFIG.themeStorageKey, nextTheme);
+    } catch {
+      // 프라이빗 브라우징 등으로 저장이 차단돼도 현재 화면 테마 전환은 정상 동작
+    }
   }
   renderTheme();
 };
@@ -400,7 +413,20 @@ const createProjectCardMarkup = (repo) => {
 };
 
 // 현재 상태(loading / error / empty / success)에 맞춰 Projects 영역 전체를 렌더링
-const renderProjects = () => {
+// 발표 시 콘솔에서 renderProjects('loading' | 'empty' | 'error' | 'success')로 즉시 상태 시연 가능
+const renderProjects = (previewStatus) => {
+  if (
+    previewStatus === 'loading' ||
+    previewStatus === 'error' ||
+    previewStatus === 'empty' ||
+    previewStatus === 'success'
+  ) {
+    state.projectsStatus = previewStatus;
+    if (previewStatus === 'error' && !state.errorMessage) {
+      state.errorMessage = 'GitHub API 요청 한도(403) 또는 네트워크 오류 시 표시되는 화면입니다.';
+    }
+  }
+
   renderFilterButtons();
 
   // 상태 1: 로딩 중 (스피너 표시)
@@ -459,7 +485,14 @@ const renderProjects = () => {
 
 // fetch + async/await + try/catch 비동기 흐름:
 // 로딩 표시 → HTTP 상태 검사(403/429·404·!ok 예외 처리) → JSON 파싱/fork 제외 → success|empty 또는 catch(error) 렌더
+let isFetchingProjects = false;
+
 const fetchGitHubProjects = async () => {
+  // 로딩 중 중복 API 요청 방지
+  if (isFetchingProjects) {
+    return;
+  }
+  isFetchingProjects = true;
   state.projectsStatus = 'loading';
   state.errorMessage = '';
   renderProjects();
@@ -502,6 +535,8 @@ const fetchGitHubProjects = async () => {
       error instanceof Error && error.message
         ? error.message
         : '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
+  } finally {
+    isFetchingProjects = false;
   }
 
   renderProjects();
@@ -699,11 +734,14 @@ const bindEvents = () => {
   // 보너스: 사용자가 직접 테마를 고정하지 않았을 때 OS 다크 모드 변경을 실시간 반영
   const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
   mediaQuery.addEventListener('change', (event) => {
-    if (!localStorage.getItem(CONFIG.themeStorageKey)) {
+    if (!getSavedTheme()) {
       setTheme(event.matches ? 'dark' : 'light', { persist: false });
     }
   });
 };
+
+// 발표·평가 시 브라우저 콘솔에서 상태별 UI를 바로 시연할 수 있도록 전역 노출
+window.renderProjects = renderProjects;
 
 // 페이지 로드 시 초기 상태 설정 → 이벤트 연결 → 인터랙션 및 GitHub API 시작
 const init = () => {

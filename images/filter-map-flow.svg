@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 206" width="760" height="206" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+  <rect width="760" height="206" rx="14" fill="#fafafa" stroke="#e4e4e7" stroke-width="2"/>
+
+  <!-- Row 1: filter -->
+  <text x="24" y="34" font-size="14" font-weight="800" fill="#111111">① 걸러내기 (filter) — 포크 제외 &amp; 선택한 언어만 추출</text>
+  <rect x="24" y="48" width="205" height="46" rx="8" fill="#ffffff" stroke="#52525b" stroke-width="1.4"/>
+  <text x="126" y="76" text-anchor="middle" font-size="12" fill="#18181b">전체 GitHub 저장소 배열</text>
+
+  <text x="247" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="#52525b">→</text>
+
+  <rect x="268" y="48" width="210" height="46" rx="8" fill="#f4f4f5" stroke="#18181b" stroke-width="1.5"/>
+  <text x="373" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">Array.filter()</text>
+
+  <text x="496" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="#52525b">→</text>
+
+  <rect x="516" y="48" width="220" height="46" rx="8" fill="#ffffff" stroke="#52525b" stroke-width="1.4"/>
+  <text x="626" y="76" text-anchor="middle" font-size="12" fill="#18181b">선택 언어에 맞는 저장소만 남김</text>
+
+  <!-- Row 2: map -->
+  <text x="24" y="128" font-size="14" font-weight="800" fill="#111111">② 변환하기 (map) — 구조분해 할당 + 템플릿 리터럴로 카드 생성</text>
+  <rect x="24" y="142" width="205" height="48" rx="8" fill="#ffffff" stroke="#52525b" stroke-width="1.4"/>
+  <text x="126" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#18181b">걸러진 저장소 배열</text>
+  <text x="126" y="180" text-anchor="middle" font-size="11" fill="#52525b">[저장소 1, 저장소 2, ...]</text>
+
+  <text x="247" y="170" text-anchor="middle" font-size="18" font-weight="800" fill="#18181b">→</text>
+
+  <rect x="268" y="142" width="210" height="48" rx="8" fill="#f4f4f5" stroke="#18181b" stroke-width="1.5"/>
+  <text x="373" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">Array.map()</text>
+  <text x="373" y="180" text-anchor="middle" font-size="11" fill="#52525b">이름 · 설명 · 언어 · 스타 추출</text>
+
+  <text x="496" y="170" text-anchor="middle" font-size="18" font-weight="800" fill="#18181b">→</text>
+
+  <rect x="516" y="142" width="220" height="48" rx="8" fill="#18181b"/>
+  <text x="626" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">프로젝트 카드 Grid</text>
+  <text x="626" y="180" text-anchor="middle" font-size="11" fill="#d4d4d8">[&lt;article&gt; 카드 1, 카드 2, ...]</text>
+</svg>
